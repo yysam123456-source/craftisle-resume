@@ -71,7 +71,10 @@ export function Hero() {
 						className="h-auto gap-1.5 border-green-500/40 bg-green-500/10 px-3 py-0.5 text-green-700 dark:text-green-400"
 					>
 						<SparkleIcon aria-hidden="true" className="size-3.5" weight="fill" />
-						<Trans>100% Private — Your resume never leaves your device</Trans>
+						{/* Hardcoded (not <Trans>): this trust badge ships as fixed English on
+						    viewer/pdfcraft too. Skips lingui catalog so the text lands in the bundle
+						    without needing `lingui extract` in CI. */}
+						<span>100% Private — Your resume never leaves your device</span>
 					</Badge>
 				</m.div>
 
