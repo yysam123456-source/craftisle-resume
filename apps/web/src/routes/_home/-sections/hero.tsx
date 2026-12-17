@@ -59,6 +59,22 @@ export function Hero() {
 					</Badge>
 				</m.a>
 
+				{/* Privacy badge — trust signal shared across Craftisle sites */}
+				<m.div
+					className="will-change-[transform,opacity]"
+					initial={{ opacity: 0, y: 20 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.45, delay: 0.62 }}
+				>
+					<Badge
+						variant="secondary"
+						className="h-auto gap-1.5 border-green-500/40 bg-green-500/10 px-3 py-0.5 text-green-700 dark:text-green-400"
+					>
+						<SparkleIcon aria-hidden="true" className="size-3.5" weight="fill" />
+						<Trans>100% Private — Your resume never leaves your device</Trans>
+					</Badge>
+				</m.div>
+
 				{/* Headline */}
 				<m.div
 					className="will-change-[transform,opacity]"
