@@ -77,7 +77,8 @@ function parseProfessions() {
 	for (const b of objects) {
 		const slug = field(b, "slug");
 		const name = field(b, "name");
-		if (slug && name) out.push({ slug, label: name });
+		const description = field(b, "description") || "";
+		if (slug && name) out.push({ slug, label: name, description });
 	}
 	return out;
 }
@@ -88,7 +89,8 @@ function parseGuides() {
 	for (const b of objects) {
 		const slug = field(b, "slug");
 		const title = field(b, "title");
-		if (slug && title) out.push({ slug, label: title });
+		const description = field(b, "description") || "";
+		if (slug && title) out.push({ slug, label: title, description });
 	}
 	return out;
 }
@@ -111,7 +113,8 @@ function parseResources() {
 	for (const b of objects) {
 		const slug = field(b, "slug");
 		const title = field(b, "title");
-		if (slug && title) out.push({ slug, label: title });
+		const description = field(b, "description") || "";
+		if (slug && title) out.push({ slug, label: title, description });
 	}
 	return out;
 }
@@ -194,11 +197,14 @@ function withHead(html, { title, description, canonical }) {
 		`<meta name="twitter:description" content="${escapeHtml(description)}" />`,
 	);
 
-	// Canonical has to be injected, not replaced -- the shell has none.
-	out = out.replace(
-		/<link rel="icon" href="\/favicon\.ico"/,
-		`<link rel="canonical" href="${canonical}" />\n\t\t<link rel="icon" href="/favicon.ico"`,
-	);
+	// Shell ships a default root canonical (SEO 2026-12-19). Replace it when
+	// present; inject only if a future shell drops it.
+	const canonicalTag = `<link rel="canonical" href="${escapeHtml(canonical)}" />`;
+	if (/<link rel="canonical" href="[^"]*"\s*\/>/.test(out)) {
+		out = out.replace(/<link rel="canonical" href="[^"]*"\s*\/>/, canonicalTag);
+	} else {
+		out = out.replace(/<link rel="icon" href="\/favicon\.ico"/, `${canonicalTag}\n\t\t<link rel="icon" href="/favicon.ico"`);
+	}
 
 	return out;
 }
@@ -301,6 +307,85 @@ ${listMarkup(resources, "/resources")}
 	];
 }
 
+// --------------------------------------------------------- detail fallbacks ---
+
+/**
+ * Static shells for the 77 sitemap detail routes (templates / guides / blog /
+ * resources). Without them Vercel's SPA rewrite serves index.html, whose
+ * canonical is the homepage — every detail URL would declare itself a duplicate
+ * of `/`. Each shell carries its own title/description/canonical plus a short
+ * crawlable summary; React replaces #app on load (createRoot), so the in-app
+ * page is unchanged.
+ */
+function buildDetails({ professions, guides, blog, resources }) {
+	const out = [];
+	for (const p of professions) {
+		out.push({
+			dir: "templates",
+			slug: p.slug,
+			title: `${p.label} Resume Template — Free & ATS-Friendly | Craftisle Resume`,
+			description: p.description || `Free ATS-friendly ${p.label} resume template.`,
+			canonical: `${ORIGIN}/templates/${p.slug}`,
+			markup: `<header>
+  <h1>${escapeHtml(p.label)} Resume Template</h1>
+  <p>${escapeHtml(p.description || "")}</p>
+</header>
+<main>
+  <p><a href="/templates">All resume templates</a> · <a href="/builder">Build your resume free</a></p>
+</main>`,
+		});
+	}
+	for (const g of guides) {
+		out.push({
+			dir: "guides",
+			slug: g.slug,
+			title: `${g.label} | Craftisle Resume`,
+			description: g.description || `Free resume guide: ${g.label}.`,
+			canonical: `${ORIGIN}/guides/${g.slug}`,
+			markup: `<header>
+  <h1>${escapeHtml(g.label)}</h1>
+  <p>${escapeHtml(g.description || "")}</p>
+</header>
+<main>
+  <p><a href="/guides">All resume guides</a> · <a href="/builder">Build your resume free</a></p>
+</main>`,
+		});
+	}
+	for (const b of blog) {
+		out.push({
+			dir: "blog",
+			slug: b.slug,
+			title: `${b.label} | Craftisle Resume`,
+			description: b.excerpt || `Resume advice: ${b.label}.`,
+			canonical: `${ORIGIN}/blog/${b.slug}`,
+			markup: `<header>
+  <h1>${escapeHtml(b.label)}</h1>
+  <p>${escapeHtml(b.excerpt || "")}</p>
+</header>
+<main>
+  <p><a href="/blog">All resume articles</a> · <a href="/builder">Build your resume free</a></p>
+</main>`,
+		});
+	}
+	for (const r of resources) {
+		out.push({
+			dir: "resources",
+			slug: r.slug,
+			title: `${r.label} | Craftisle Resume`,
+			description: r.excerpt || `Free resume resource: ${r.label}.`,
+			canonical: `${ORIGIN}/resources/${r.slug}`,
+			markup: `<header>
+  <h1>${escapeHtml(r.label)}</h1>
+  <p>${escapeHtml(r.excerpt || "")}</p>
+</header>
+<main>
+  <p><a href="/resources">All resume resources</a> · <a href="/builder">Build your resume free</a></p>
+</main>`,
+		});
+	}
+	return out;
+}
+
 // ------------------------------------------------------------------- main ---
 
 function main() {
@@ -359,6 +444,25 @@ function main() {
 			written++;
 		}
 		console.log(`Wrote ${written} hub fallback pages (dist/{templates,guides,blog,resources}/index.html)`);
+
+		let detailWritten = 0;
+		for (const page of buildDetails({ professions, guides, blog, resources })) {
+			let html = withHead(shell, page);
+			if (!html) {
+				console.warn(`[warn] shell mismatch; skipped /${page.dir}/${page.slug}.`);
+				continue;
+			}
+			html = withStaticContent(html, page.markup);
+			if (!html) {
+				console.warn(`[warn] no <div id="app">; skipped /${page.dir}/${page.slug}.`);
+				continue;
+			}
+			const outPath = path.resolve(distDir, page.dir, page.slug, "index.html");
+			fs.mkdirSync(path.dirname(outPath), { recursive: true });
+			fs.writeFileSync(outPath, html, "utf-8");
+			detailWritten++;
+		}
+		console.log(`Wrote ${detailWritten} detail fallback pages (dist/<dir>/<slug>/index.html)`);
 	} else {
 		console.log("No dist/ present — skipped hub fallback markup (repo-only run).");
 	}
