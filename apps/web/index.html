@@ -34,6 +34,12 @@
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="256x256 any" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" type="image/png" sizes="180x180 any" />
 		<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+		<!-- SEO 2026-12-19: static self-referencing canonical in SSR HTML. The SPA
+		     head() injects canonical client-side via window.location, so crawlers
+		     that do not execute JS saw no canonical at all. This static tag makes
+		     the canonical visible in the raw HTML; the client head() value matches
+		     for the root URL and refines it on sub-routes once JS runs. -->
+		<link rel="canonical" href="https://resume.craftisle.com/" />
 
 		<title>Craftisle Resume — Free Resume Builder & CV Maker Online</title>
 		<script type="application/ld+json">
