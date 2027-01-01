@@ -15,7 +15,7 @@ export const Route = createFileRoute("/templates/$profession")({
 		return {
 			meta: [
 				{
-					title: `${profession.name} Resume Template (2025) — Free & ATS-Friendly | Craftisle Resume`,
+					title: `${profession.name} Resume Template — Free & ATS-Friendly`,
 				},
 				{
 					name: "description",
@@ -49,7 +49,7 @@ function ProfessionTemplateRoute() {
 		if (!profession) return;
 
 		const pageUrl = `${canonicalUrl}templates/${profession.slug}`;
-		const pageTitle = `${profession.name} Resume Template (2025) — Free & ATS-Friendly | Craftisle Resume`;
+		const pageTitle = `${profession.name} Resume Template — Free & ATS-Friendly`;
 		document.title = pageTitle;
 
 		const existingLd = document.getElementById("profession-template-jsonld");
