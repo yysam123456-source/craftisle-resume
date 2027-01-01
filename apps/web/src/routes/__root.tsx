@@ -178,10 +178,8 @@ function RootComponent() {
 	// Load ads - controlled by centralized config (craftisle-configs repo)
 	useEffect(() => {
 		getAdConfig().then((config) => {
-			if (!config.enabled) return;
-
-			// Load Monetag Vignette Banner
-			if (config.monetag !== false) {
+			// Monetag 插页只在中心配置明确开启时加载（默认关，fail-closed）
+			if (config.monetag === true) {
 				const script = document.createElement("script");
 				script.id = "monetag-vignette";
 				script.src = "https://n6wxm.com/vignette.min.js";
@@ -190,11 +188,11 @@ function RootComponent() {
 				document.body.appendChild(script);
 			}
 
-			// Load Google AdSense (if configured)
-			if (config.adsense && import.meta.env.VITE_ADSENSE_CLIENT_ID) {
+			// Google AdSense SDK：由 adsenseLoader 控制（审核期只加载 SDK，不上广告位），ID 取中心配置
+			if (config.adsenseLoader && config.clientId && !document.querySelector('script[src*="adsbygoogle"]')) {
 				const adsense = document.createElement("script");
 				adsense.async = true;
-				adsense.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${import.meta.env.VITE_ADSENSE_CLIENT_ID}`;
+				adsense.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.clientId}`;
 				adsense.crossOrigin = "anonymous";
 				document.head.appendChild(adsense);
 			}
