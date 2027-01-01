@@ -246,28 +246,4 @@
   <url>
     <loc>https://resume.craftisle.com/resources/salary-negotiation</loc>
   </url>
-  <url>
-    <loc>https://resume.craftisle.com/privacy.html</loc>
-    <lastmod>2027-01-01</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  <url>
-    <loc>https://resume.craftisle.com/terms.html</loc>
-    <lastmod>2027-01-01</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  <url>
-    <loc>https://resume.craftisle.com/about.html</loc>
-    <lastmod>2027-01-01</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  <url>
-    <loc>https://resume.craftisle.com/contact.html</loc>
-    <lastmod>2027-01-01</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
 </urlset>

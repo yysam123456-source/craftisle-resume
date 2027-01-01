@@ -320,10 +320,16 @@ ${listMarkup(resources, "/resources")}
 function buildDetails({ professions, guides, blog, resources }) {
 	const out = [];
 	for (const p of professions) {
+		// 2027-01-01: 标题必须 ≤60 字符（此前 "Full Stack Developer …" 达 78）。
+		// 固定后缀 " | Craftisle Resume"（20），中间短语只在预算内才加。
+		const tplSuffix = " | Craftisle Resume";
+		let tplTitle = `${p.label} Resume Template`;
+		if ((tplTitle + " — Free" + tplSuffix).length <= 60) tplTitle += " — Free";
+		tplTitle += tplSuffix;
 		out.push({
 			dir: "templates",
 			slug: p.slug,
-			title: `${p.label} Resume Template — Free & ATS-Friendly | Craftisle Resume`,
+			title: tplTitle,
 			description: p.description || `Free ATS-friendly ${p.label} resume template.`,
 			canonical: `${ORIGIN}/templates/${p.slug}`,
 			markup: `<header>
