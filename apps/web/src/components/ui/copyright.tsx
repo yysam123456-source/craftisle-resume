@@ -31,6 +31,17 @@ export function Copyright({ className, ...props }: Props) {
 				</Trans>
 			</p>
 
+			<p>
+				<a
+					href="https://craftisle.com/?utm_source=resume&utm_medium=footer"
+					target="_blank"
+					rel="noopener noreferrer"
+					className="font-medium underline underline-offset-2"
+				>
+					More free tools on Craftisle
+				</a>
+			</p>
+
 			<p className="mt-4">
 				<Trans comment="App version label in footer; includes semantic version variable">
 					Craftisle Resume v{__APP_VERSION__}
