@@ -22,7 +22,8 @@ export const getRouter = async () => {
 	const [theme, locale, session] = await Promise.all([
 		getTheme(),
 		getLocale(),
-		withTimeout(getSession(), 2000, null),
+		// 纯静态站（local-only）没有 /api/auth，不去等这个 2s 超时
+		isLocalOnly ? Promise.resolve(null) : withTimeout(getSession(), 2000, null),
 	]);
 
 	const flags = isLocalOnly ? ({} as Record<string, unknown>) : await withTimeout(client.flags.get(), 2000, {} as Record<string, unknown>);

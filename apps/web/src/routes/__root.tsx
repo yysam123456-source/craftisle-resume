@@ -147,6 +147,20 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 		const isLocalOnly =
 			typeof window !== "undefined" && !!(window as typeof globalThis & { __LOCAL_ONLY__?: boolean }).__LOCAL_ONLY__;
 
+		if (isLocalOnly) {
+			// 纯静态站没有 /api 后端：原先这里再等一次 getSession()（better-auth 打 /api/auth/get-session 失败/超时）
+			// 和第二次 loadLocale，首屏启动被拖到 5–9 秒（IndexGuard 实测 R-RUN-004 区间）。直接跳过。
+			const [theme, locale] = await Promise.all([getTheme(), getLocale()]);
+			if (!i18n.locale) {
+				try {
+					await loadLocale(locale);
+				} catch {
+					// ignore locale load errors in local-only mode
+				}
+			}
+			return { theme, locale, session: null, flags: {} as Record<string, unknown> };
+		}
+
 		const [theme, locale, session] = await Promise.all([getTheme(), getLocale(), getSession().catch(() => null)]);
 
 		const flags = isLocalOnly
