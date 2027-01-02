@@ -6,7 +6,11 @@ import { orpc } from "@/libs/orpc/client";
 import { CountUp } from "../animation/count-up";
 
 export function GithubStarsButton() {
-	const { data: starCount } = useQuery(orpc.statistics.github.getStarCount.queryOptions());
+	const isLocalOnly = typeof window !== "undefined" && !!(window as unknown as { __LOCAL_ONLY__?: boolean }).__LOCAL_ONLY__;
+	const { data: starCount } = useQuery({
+		...orpc.statistics.github.getStarCount.queryOptions(),
+		enabled: !isLocalOnly,
+	});
 
 	const ariaLabel =
 		starCount != null

@@ -83,8 +83,13 @@ function StatisticCard({ statistic, index }: StatisticCardProps) {
 }
 
 export function Statistics() {
+	// 纯静态站没有后端 /api/rpc（oRPC）：直连会每次加载打 3 个 405 控制台错误（IndexGuard R-RUN-007）。
+	const isLocalOnly = typeof window !== "undefined" && !!(window as unknown as { __LOCAL_ONLY__?: boolean }).__LOCAL_ONLY__;
 	const [userCountResult, resumeCountResult] = useQueries({
-		queries: [orpc.statistics.user.getCount.queryOptions(), orpc.statistics.resume.getCount.queryOptions()],
+		queries: [
+			{ ...orpc.statistics.user.getCount.queryOptions(), enabled: !isLocalOnly },
+			{ ...orpc.statistics.resume.getCount.queryOptions(), enabled: !isLocalOnly },
+		],
 	});
 
 	if (!userCountResult.data || !resumeCountResult.data) return null;

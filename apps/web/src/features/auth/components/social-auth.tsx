@@ -28,7 +28,11 @@ function getSocialSignInOptions(provider: string, requestSignUp: boolean): Socia
 }
 
 export function SocialAuth({ requestSignUp = false }: SocialAuthProps) {
-	const { data: providers = {}, isLoading } = useQuery(orpc.auth.providers.list.queryOptions());
+	const isLocalOnly = typeof window !== "undefined" && !!(window as unknown as { __LOCAL_ONLY__?: boolean }).__LOCAL_ONLY__;
+	const { data: providers = {}, isLoading } = useQuery({
+		...orpc.auth.providers.list.queryOptions(),
+		enabled: !isLocalOnly,
+	});
 
 	return (
 		<>

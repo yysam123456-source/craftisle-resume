@@ -32,7 +32,11 @@ export function LoginPage({ disableEmailAuth, disableSignups }: Props) {
 	const hasStartedConditionalPasskeyRef = useRef(false);
 	const [showPassword, toggleShowPassword] = useToggle(false);
 
-	const { data: providers = {} } = useQuery(orpc.auth.providers.list.queryOptions());
+	const isLocalOnly = typeof window !== "undefined" && !!(window as unknown as { __LOCAL_ONLY__?: boolean }).__LOCAL_ONLY__;
+	const { data: providers = {} } = useQuery({
+		...orpc.auth.providers.list.queryOptions(),
+		enabled: !isLocalOnly,
+	});
 
 	const form = useAppForm({
 		defaultValues: { identifier: "", password: "" },
