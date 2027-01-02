@@ -129,16 +129,19 @@ function logDataset(name, items) {
 // ---------------------------------------------------------------- sitemap ---
 
 function buildSitemap({ professions, guides, blog, resources }) {
+	// 2027-01-02：所有非根路径都带尾斜杠 —— 静态壳按 dist/<dir>/<slug>/index.html 输出，
+	// Pages 会把不带斜杠的 URL 308 跳到带斜杠版本；此前 sitemap 列的是不带斜杠的 URL，
+	// IndexGuard R-SEO-019 实测 82 条里 59 条是 3xx（指向自己的跳转版）。
 	const urls = [
 		`${ORIGIN}/`,
-		`${ORIGIN}/templates`,
-		...professions.map((p) => `${ORIGIN}/templates/${p.slug}`),
-		`${ORIGIN}/guides`,
-		...guides.map((g) => `${ORIGIN}/guides/${g.slug}`),
-		`${ORIGIN}/blog`,
-		...blog.map((p) => `${ORIGIN}/blog/${p.slug}`),
-		`${ORIGIN}/resources`,
-		...resources.map((r) => `${ORIGIN}/resources/${r.slug}`),
+		`${ORIGIN}/templates/`,
+		...professions.map((p) => `${ORIGIN}/templates/${p.slug}/`),
+		`${ORIGIN}/guides/`,
+		...guides.map((g) => `${ORIGIN}/guides/${g.slug}/`),
+		`${ORIGIN}/blog/`,
+		...blog.map((p) => `${ORIGIN}/blog/${p.slug}/`),
+		`${ORIGIN}/resources/`,
+		...resources.map((r) => `${ORIGIN}/resources/${r.slug}/`),
 	];
 
 	// Guard against accidental duplicates across datasets.
@@ -241,7 +244,7 @@ function buildHubs({ professions, guides, blog, resources }) {
 			title: "Resume Templates by Profession — Free & ATS-Friendly | Craftisle Resume",
 			description:
 				"Browse free, ATS-friendly resume templates for 60+ professions — software engineer, nurse, teacher, product manager and more. Pick one and build in minutes.",
-			canonical: `${ORIGIN}/templates`,
+			canonical: `${ORIGIN}/templates/`,
 			markup: `<header>
   <h1>Resume Templates by Profession</h1>
   <p>Free, ATS-friendly resume templates for every profession. Pick your role, then build and export in minutes.</p>
@@ -258,7 +261,7 @@ ${listMarkup(professions, "/templates")}
 			title: "Resume Writing Guides — Free, Step-by-Step | Craftisle Resume",
 			description:
 				"Free step-by-step resume writing guides: how to write a resume, what to include, ATS optimization, and writing with no experience.",
-			canonical: `${ORIGIN}/guides`,
+			canonical: `${ORIGIN}/guides/`,
 			markup: `<header>
   <h1>Resume Writing Guides</h1>
   <p>Step-by-step, free guides that cover every stage of writing a resume that gets interviews.</p>
@@ -275,7 +278,7 @@ ${listMarkup(guides, "/guides")}
 			title: "Resume Writing Blog — Expert Tips & Career Advice | Craftisle Resume",
 			description:
 				"Free resume writing guides and career advice: ATS tips, action verbs, resume length, cover letters, LinkedIn optimization and more.",
-			canonical: `${ORIGIN}/blog`,
+			canonical: `${ORIGIN}/blog/`,
 			markup: `<header>
   <h1>Resume Writing Blog</h1>
   <p>Practical, no-fluff resume and job-search advice you can apply in the next ten minutes.</p>
@@ -292,7 +295,7 @@ ${listMarkup(blog, "/blog", { withExcerpt: true })}
 			title: "Free Resume Resources — Checklists & Guides | Craftisle Resume",
 			description:
 				"Free resume resources: a 25-point ATS checklist and a salary negotiation guide with scripts and tactics.",
-			canonical: `${ORIGIN}/resources`,
+			canonical: `${ORIGIN}/resources/`,
 			markup: `<header>
   <h1>Free Resume Resources</h1>
   <p>Downloads, checklists and scripts to make your application stronger before you hit apply.</p>
@@ -331,7 +334,7 @@ function buildDetails({ professions, guides, blog, resources }) {
 			slug: p.slug,
 			title: tplTitle,
 			description: p.description || `Free ATS-friendly ${p.label} resume template.`,
-			canonical: `${ORIGIN}/templates/${p.slug}`,
+			canonical: `${ORIGIN}/templates/${p.slug}/`,
 			markup: `<header>
   <h1>${escapeHtml(p.label)} Resume Template</h1>
   <p>${escapeHtml(p.description || "")}</p>
@@ -347,7 +350,7 @@ function buildDetails({ professions, guides, blog, resources }) {
 			slug: g.slug,
 			title: `${g.label} | Craftisle Resume`,
 			description: g.description || `Free resume guide: ${g.label}.`,
-			canonical: `${ORIGIN}/guides/${g.slug}`,
+			canonical: `${ORIGIN}/guides/${g.slug}/`,
 			markup: `<header>
   <h1>${escapeHtml(g.label)}</h1>
   <p>${escapeHtml(g.description || "")}</p>
@@ -363,7 +366,7 @@ function buildDetails({ professions, guides, blog, resources }) {
 			slug: b.slug,
 			title: `${b.label} | Craftisle Resume`,
 			description: b.excerpt || `Resume advice: ${b.label}.`,
-			canonical: `${ORIGIN}/blog/${b.slug}`,
+			canonical: `${ORIGIN}/blog/${b.slug}/`,
 			markup: `<header>
   <h1>${escapeHtml(b.label)}</h1>
   <p>${escapeHtml(b.excerpt || "")}</p>
@@ -379,7 +382,7 @@ function buildDetails({ professions, guides, blog, resources }) {
 			slug: r.slug,
 			title: `${r.label} | Craftisle Resume`,
 			description: r.excerpt || `Free resume resource: ${r.label}.`,
-			canonical: `${ORIGIN}/resources/${r.slug}`,
+			canonical: `${ORIGIN}/resources/${r.slug}/`,
 			markup: `<header>
   <h1>${escapeHtml(r.label)}</h1>
   <p>${escapeHtml(r.excerpt || "")}</p>
