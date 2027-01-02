@@ -1,4 +1,6 @@
 import "./polyfills/map-upsert";
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
 import { RouterProvider } from "@tanstack/react-router";
 import ReactDOM from "react-dom/client";
 import { getRouter } from "./router";
@@ -25,4 +27,12 @@ getAdConfig().then((config) => {
 const router = await getRouter();
 
 const root = ReactDOM.createRoot(rootElement);
-root.render(<RouterProvider router={router} />);
+// 路由级兜底组件（LoadingScreen / ErrorScreen / NotFoundScreen）渲染在根路由 RootComponent 之外，
+// 原先不受 RootComponent 里的 I18nProvider 覆盖：首屏加载超过 defaultPendingMs(1s) 时，
+// LoadingScreen 的 <Trans> 读到 null 的 lingui 上下文 → 首屏崩溃白屏（IndexGuard 实测 R-RUN-003/R-RUN-006 偶发 P0）。
+// 因此把 I18nProvider 提到最外层，包住整个 RouterProvider。
+root.render(
+	<I18nProvider i18n={i18n}>
+		<RouterProvider router={router} />
+	</I18nProvider>,
+);
