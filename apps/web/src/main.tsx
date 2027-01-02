@@ -45,8 +45,17 @@ root.render(
 	</I18nProvider>,
 );
 
-requestAnimationFrame(() => {
-	requestAnimationFrame(() => {
-		if (mountElement.childElementCount > 0) shellElement.style.display = "none";
-	});
-});
+// React 是并发渲染：root.render() 返回时可能尚未提交，双 rAF 不够（实测 5s 时仍未提交）；
+// 轮询等 React 真正把第一个节点挂进 #root 再隐藏静态壳（最多等 20s，超时也不隐藏，宁可多一层也不白屏）。
+let shellHidden = false;
+const hideShellWhenMounted = () => {
+	if (shellHidden) return;
+	if (mountElement.childElementCount > 0) {
+		shellHidden = true;
+		shellElement.style.display = "none";
+		window.clearInterval(timer);
+	}
+};
+const timer = window.setInterval(hideShellWhenMounted, 60);
+hideShellWhenMounted();
+window.setTimeout(() => window.clearInterval(timer), 20000);
